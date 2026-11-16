@@ -218,13 +218,11 @@
     </div>
   </section>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     #latest-body tr { cursor: pointer; }
     #latest-body tr.selected td { background: #e0f2fe; }
     .latest-pin-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
   </style>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
   (function () {
     var body = document.getElementById('latest-body');
@@ -237,21 +235,62 @@
     var COLORS = { "Whitetip reef shark": "#0e7490", "Blacktip reef shark": "#b45309", "Grey reef shark": "#475569" };
     var latestMap = null;
     var latestMarker = null;
-    function showPin(r) {
-      if (!mapEl || typeof L === 'undefined' || r.lat == null || r.lon == null) return;
-      if (!latestMap) {
-        mapEl.hidden = false;
-        latestMap = L.map('latest-map').setView([-8.55, 115.45], 9);
-        L.tileLayer('https://tiles.openfreemap.org/planet/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://openfreemap.org">OpenFreeMap</a>' }).addTo(latestMap);
-      }
-      if (latestMarker) latestMap.removeLayer(latestMarker);
+    var latestMapLoading = false;
+    var latestMapFailed = false;
+    var latestMapLoaded = false;
+    var pendingPin = null;
+    function loadMapLibreMini(cb) {
+      if (window.maplibregl) { cb(true); return; }
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+      document.head.appendChild(css);
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+      s.onload = function () { cb(!!window.maplibregl); };
+      s.onerror = function () { cb(false); };
+      document.head.appendChild(s);
+    }
+    function pinHtml(r) {
+      return '<b>' + esc(r.cn) + '</b><br>Date: ' + esc(r.date || 'Date not recorded') + '<br>Place: ' + esc(r.loc || 'Locality not recorded') + '<br>Source: ' + esc(r.src || 'GBIF') + '<br><a href="https://www.gbif.org/occurrence/' + encodeURIComponent(r.k) + '" target="_blank" rel="noopener">GBIF record ' + esc(r.k) + ' &rarr;</a>';
+    }
+    function placePin(r) {
+      if (!latestMap || r.lat == null || r.lon == null) return;
+      if (latestMarker) latestMarker.remove();
       var color = COLORS[r.cn] || '#334155';
-      var icon = L.divIcon({ className: '', iconSize: [14, 14], iconAnchor: [7, 13], html: '<div style="width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);background:' + color + '"></div>' });
-      latestMarker = L.marker([r.lat, r.lon], { icon: icon }).addTo(latestMap);
-      latestMarker.bindPopup('<b>' + esc(r.cn) + '</b><br>Date: ' + esc(r.date || 'Date not recorded') + '<br>Place: ' + esc(r.loc || 'Locality not recorded') + '<br>Source: ' + esc(r.src || 'GBIF') + '<br><a href="https://www.gbif.org/occurrence/' + encodeURIComponent(r.k) + '" target="_blank" rel="noopener">GBIF record ' + esc(r.k) + ' &rarr;</a>').openPopup();
-      latestMap.setView([r.lat, r.lon], 11);
-      setTimeout(function () { latestMap.invalidateSize(); }, 0);
+      var el = document.createElement('div');
+      el.style.cssText = 'width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);background:' + color;
+      var popup = new maplibregl.Popup({ offset: 14 }).setHTML(pinHtml(r));
+      latestMarker = new maplibregl.Marker({ element: el }).setLngLat([r.lon, r.lat]).setPopup(popup).addTo(latestMap);
+      latestMap.flyTo({ center: [r.lon, r.lat], zoom: 11 });
+      latestMarker.togglePopup();
       Array.prototype.forEach.call(body.querySelectorAll('tr'), function (tr) { tr.classList.toggle('selected', tr.getAttribute('data-key') === String(r.k)); });
+    }
+    function showPin(r) {
+      if (!mapEl || r.lat == null || r.lon == null || latestMapFailed) return;
+      if (latestMap) { placePin(r); return; }
+      pendingPin = r;
+      if (latestMapLoading) return;
+      latestMapLoading = true;
+      mapEl.hidden = false;
+      loadMapLibreMini(function (ok) {
+        latestMapLoading = false;
+        if (!ok || !window.maplibregl) { latestMapFailed = true; mapEl.hidden = true; return; }
+        try {
+          latestMap = new maplibregl.Map({
+            container: 'latest-map',
+            style: 'https://tiles.openfreemap.org/styles/liberty',
+            center: [115.45, -8.55],
+            zoom: 9,
+            attributionControl: { compact: true }
+          });
+          latestMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+          latestMap.on('load', function () { latestMapLoaded = true; latestMap.resize(); });
+          latestMap.on('error', function () { if (!latestMapLoaded) { latestMapFailed = true; mapEl.hidden = true; } });
+          setTimeout(function () { if (latestMap && !latestMapFailed) latestMap.resize(); }, 1000);
+          if (pendingPin) placePin(pendingPin);
+        } catch (e) { latestMapFailed = true; mapEl.hidden = true; }
+      });
     }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     fetch('sightings.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (data) {
