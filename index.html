@@ -281,6 +281,28 @@
   })();
   </script>
 
+  <section id="log">
+    <div class="sec-head">
+      <h2>Spotter's log</h2>
+      <p>Dove one of the hotspots? Add what you saw. It builds a session list below so you can compare sites before you leave — nothing is uploaded or saved.</p>
+    </div>
+    <form class="log-form" id="log-form">
+      <div><label for="f-date">Date</label><input type="date" id="f-date" required /></div>
+      <div><label for="f-site">Hotspot</label><select id="f-site"></select></div>
+      <div><label for="f-species">Species</label><select id="f-species"><option value="Whitetip reef">Whitetip reef</option><option value="Blacktip reef">Blacktip reef</option><option value="Grey reef">Grey reef</option><option value="Not sure">Not sure</option></select></div>
+      <div><label for="f-count">How many</label><input type="number" id="f-count" min="1" max="99" value="1" required /></div>
+      <button type="submit">Add sighting</button>
+    </form>
+    <div id="log-wrap">
+      <p class="log-empty" id="log-empty">No sightings logged yet this session.</p>
+      <table class="log-table" id="log-table" hidden>
+        <thead><tr><th>Date</th><th>Hotspot</th><th>Species</th><th>Count</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+    <p class="scope-note">Shown on this page only — the log clears when you refresh or close the tab. For sightings that help research, Gili Shark Conservation and local dive centres run photo-ID programmes at several of these sites.</p>
+  </section>
+
   <section id="map-section">
     <div class="sec-head">
       <h2>The hotspot map</h2>
@@ -406,28 +428,6 @@
         <div class="proj"><span class="badge b-soon">IN DEVELOPMENT</span><div><h4>Blue Corner, Nusa Penida</h4><p>Developing acoustic telemetry to follow juvenile whitetip movement, residency and habitat use at the restored Sental reef — still seeking funding, not live yet.</p></div></div>
       </div>
     </div>
-  </section>
-
-  <section id="log">
-    <div class="sec-head">
-      <h2>Spotter's log</h2>
-      <p>Dove one of the hotspots? Add what you saw. It builds a session list below so you can compare sites before you leave — nothing is uploaded or saved.</p>
-    </div>
-    <form class="log-form" id="log-form">
-      <div><label for="f-date">Date</label><input type="date" id="f-date" required /></div>
-      <div><label for="f-site">Hotspot</label><select id="f-site"></select></div>
-      <div><label for="f-species">Species</label><select id="f-species"><option value="Whitetip reef">Whitetip reef</option><option value="Blacktip reef">Blacktip reef</option><option value="Grey reef">Grey reef</option><option value="Not sure">Not sure</option></select></div>
-      <div><label for="f-count">How many</label><input type="number" id="f-count" min="1" max="99" value="1" required /></div>
-      <button type="submit">Add sighting</button>
-    </form>
-    <div id="log-wrap">
-      <p class="log-empty" id="log-empty">No sightings logged yet this session.</p>
-      <table class="log-table" id="log-table" hidden>
-        <thead><tr><th>Date</th><th>Hotspot</th><th>Species</th><th>Count</th></tr></thead>
-        <tbody id="log-body"></tbody>
-      </table>
-    </div>
-    <p class="scope-note">Shown on this page only — the log clears when you refresh or close the tab. For sightings that help research, Gili Shark Conservation and local dive centres run photo-ID programmes at several of these sites.</p>
   </section>
 
 </main>
