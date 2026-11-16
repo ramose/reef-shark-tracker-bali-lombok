@@ -1,0 +1,42 @@
+# Weekly GBIF refresh for the Reef Shark Tracker.
+#
+# Every Monday 07:00 WITA (23:00 UTC Sunday) this fetches the Bali-Lombok
+# reef-shark occurrence search from GBIF, merges it into sightings.json
+# (deduplicated on GBIF's occurrence key), and commits only if the data
+# actually changed. Most weeks there will be nothing new, so most weeks
+# this does nothing — no empty commits, no pointless deploys.
+#
+# Vercel auto-deploys on every push to main, so a changed sightings.json
+# reaches the live site with no further step.
+name: Weekly GBIF refresh
+
+"on":
+  schedule:
+    # 23:00 UTC Sunday = 07:00 WITA Monday
+    - cron: "0 23 * * 0"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch GBIF and update sightings.json
+        run: python3 scripts/update_sightings.py --out sightings.json
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sightings.json
+          if git diff --cached --quiet; then
+            echo "No new GBIF records — nothing to commit."
+          else
+            git commit -m "Weekly GBIF refresh: update sightings.json"
+            git push
+          fi
