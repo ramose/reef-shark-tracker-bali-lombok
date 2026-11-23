@@ -2,20 +2,32 @@
   "meta": {
     "source": "GBIF occurrence search",
     "query_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2418054&taxonKey=2417981&taxonKey=2418064&decimalLongitude=114,117&decimalLatitude=-9.5,-8&hasCoordinate=true&limit=300",
-    "last_checked": "2026-11-16",
-    "total": 169,
+    "last_checked": "2026-11-23",
+    "total": 170,
     "counts": {
-      "Whitetip reef shark": 130,
+      "Whitetip reef shark": 131,
       "Blacktip reef shark": 31,
       "Grey reef shark": 8
     },
     "date_range": {
       "earliest": "2002-03-26",
-      "latest": "2026-11-02"
+      "latest": "2026-11-03"
     },
     "note": "Sighting records, not live tracking."
   },
   "records": [
+    {
+      "k": 6907368417,
+      "sp": "Triaenodon obesus",
+      "cn": "Whitetip reef shark",
+      "lat": -8.355993,
+      "lon": 116.071317,
+      "date": "2026-11-03",
+      "loc": "",
+      "src": "iNaturalist research-grade observations",
+      "basis": "HUMAN_OBSERVATION",
+      "inst": "iNaturalist"
+    },
     {
       "k": 6885876552,
       "sp": "Triaenodon obesus",
