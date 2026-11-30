@@ -2,7 +2,7 @@
   "meta": {
     "source": "GBIF occurrence search",
     "query_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2418054&taxonKey=2417981&taxonKey=2418064&decimalLongitude=114,117&decimalLatitude=-9.5,-8&hasCoordinate=true&limit=300",
-    "last_checked": "2026-11-23",
+    "last_checked": "2026-11-30",
     "total": 170,
     "counts": {
       "Whitetip reef shark": 131,
